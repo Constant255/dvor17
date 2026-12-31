@@ -1,0 +1,25 @@
+#!/bin/bash
+set -u
+mode=$1
+map=$2
+port=$3
+id=test/${mode}_${map}
+if [ -v BUILD ]; then
+ server=("$BUILD" --headless)
+else
+ server=(godot --headless --path game)
+fi
+"${server[@]}" -- --server --port="$port" --bind=127.0.0.1 --map="$map" --mode="$mode" --limit="${LIMIT:-3}" >"$id".srv 2>&1 &
+sp=$!
+trap 'kill "$sp" 2>/dev/null || true' EXIT
+sleep .55
+for i in $(seq 1 "${COUNT:-2}"); do
+ timeout 55 godot --headless --path game --script ../test/client.gd -- --join=127.0.0.1 --port="$port" >"$id"."$i" 2>&1 &
+ cpids[$i]=$!
+ sleep .22
+done
+rc=0
+for pid in "${cpids[@]}";do wait "$pid" || rc=1;done
+grep -hE "READY|SUMMARY|FRAG|ROUND" "$id".*
+if grep -E "ERROR|SCRIPT ERROR|FATAL|failed|WARNING" "$id".* |head |grep .; then rc=1;fi
+exit "$rc"

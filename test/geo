@@ -1,0 +1,5 @@
+set -e
+cat src/gen.cjs src/new.js src/maps.js >test/generate.cjs
+node test/generate.cjs
+godot --headless --path game --script ../test/buildmesh.gd
+godot --headless --path game --import >test/importlog 2>&1
