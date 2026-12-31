@@ -1,0 +1,20 @@
+[Unit]
+Description=Dvor 17 co-op server
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/dvor17
+ExecStart=/bin/sh /opt/dvor17/Server.sh coop school 27717 4 15
+DynamicUser=yes
+StateDirectory=dvor17
+Environment=HOME=/var/lib/dvor17
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
